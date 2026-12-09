@@ -4,20 +4,20 @@
     {
       "id": "denia",
       "name": "达妮娅的泡泡工坊",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "target_plugin": "astrbot_plugin_denia_share",
       "manifest": "themes/denia/theme.json",
-      "archive_url": "https://github.com/xiaoxi2760/denia-share-themes/releases/download/v1.1.0/denia-webui-1.1.0.zip",
-      "sha256": "bf21d4696dfaa4083ec5c4240ef352d026f586dd117ade5d0b1a791abf04bcf2"
+      "archive_url": "https://github.com/xiaoxi2760/denia-share-themes/releases/download/v1.1.1/denia-webui-1.1.1.zip",
+      "sha256": "61278bb850f5bd7dce8802a7b7af2850db72faaa87fa6e96d0c1183367b3d1ec"
     },
     {
       "id": "lily",
       "name": "莉莉的梦境花园",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "target_plugin": "astrbot_plugin_denia_share",
       "manifest": "themes/lily/theme.json",
-      "archive_url": "https://github.com/xiaoxi2760/denia-share-themes/releases/download/v1.1.0/lily-webui-1.1.0.zip",
-      "sha256": "c720d1bfddc56e216c5cfde7d530cd774f48c53aa156f63a00b3f813159712f9"
+      "archive_url": "https://github.com/xiaoxi2760/denia-share-themes/releases/download/v1.1.1/lily-webui-1.1.1.zip",
+      "sha256": "859c89d14b137e771b2179b82adbf18dfd42d2e64202e920f5f5ecc9c3031d8d"
     }
   ]
 }

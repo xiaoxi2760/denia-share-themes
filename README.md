@@ -1,6 +1,6 @@
 # 达妮娅分享主题库
 
-这是 [希望解析器](https://github.com/xiaoxi2760/astrbot_plugin_denia_share) 的角色主题仓库。安装主题后，插件的管理页面和聊天中发出的分享卡片都会换成对应的样式。
+这是 [希望解析器（AstrBot）](https://github.com/xiaoxi2760/astrbot_plugin_denia_share) 与 [希望解析器（MaiBot）](https://github.com/xiaoxi2760/maibot-lily-parser) 的角色主题仓库。安装主题后，插件的管理页面和聊天中发出的分享卡片都会换成对应的样式。
 
 ## ✨ 卡片预览
 
@@ -19,9 +19,9 @@
 
 ## 🚀 安装方法
 
-安装前，请先在 AstrBot 中装好 [希望解析器](https://github.com/xiaoxi2760/astrbot_plugin_denia_share)。
+安装前，请先装好 [希望解析器（AstrBot）](https://github.com/xiaoxi2760/astrbot_plugin_denia_share) 或 [希望解析器（MaiBot）](https://github.com/xiaoxi2760/maibot-lily-parser)。
 
-1. **获取主题包**：在 [主题发布页](https://github.com/xiaoxi2760/denia-share-themes/releases/tag/v1.1.0) 下载对应角色的 `.zip` 文件（无需解压）。
+1. **获取主题包**：在 [主题发布页](https://github.com/xiaoxi2760/denia-share-themes/releases/latest) 下载对应角色的 `.zip` 文件（无需解压）。
 2. **导入插件**：打开希望解析器的管理页面，进入「配置 → 自设 WebUI」，选中下载好的 `.zip` 文件并点击「导入安装包」（也可直接填写主题包的 HTTPS 下载地址安装）。
 3. **切换样式**：在「界面设置 → WebUI 样式」中选择刚安装的主题，点击保存即可。
 
