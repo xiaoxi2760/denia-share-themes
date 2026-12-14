@@ -75,6 +75,7 @@ export const S = {
   url: "",
   parseMode: "parse",
   busy: false,
+  sourceBusy: false,
   result: null,
   screenshot: null,
   error: "",
@@ -162,6 +163,19 @@ export const layoutName = (key) => ({
   immersive: "沉浸封面",
   feed: "信息流",
 }[key] || "标准卡片");
+
+export function fmtBytes(size) {
+  const value = Number(size) || 0;
+  if (value < 1024) return `${value} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  let scaled = value / 1024;
+  let index = 0;
+  while (scaled >= 1024 && index < units.length - 1) {
+    scaled /= 1024;
+    index += 1;
+  }
+  return `${scaled.toFixed(1)} ${units[index]}`;
+}
 
 /** 卡片风格跟随已启用的 WebUI 皮肤（已保存的 WEBUI_STYLE），不是布局、也不是页面主题。 */
 export const cardStyleName = (style) => CARD_STYLE_LABELS[style] || CARD_STYLE_LABELS.classic;
@@ -360,8 +374,17 @@ export function toast(message) {
 
 let lastFocus = null;
 let dialogTicket = 0;
+let dismissDialogCallback = null;
+
+function dismissPendingDialog() {
+  const fn = dismissDialogCallback;
+  dismissDialogCallback = null;
+  if (fn) fn();
+}
+
 export const isDialogCurrent = (ticket) => ticket === dialogTicket && Boolean($("#dialog")?.open);
 export function dialog(title, body, actions = "") {
+  dismissPendingDialog();
   lastFocus = document.activeElement;
   $("#dialog-content").innerHTML = `<div class="dialog-top"><h2 id="dialog-title">${title}</h2><button class="icon-button" data-action="close" aria-label="关闭弹窗">${icon("close")}</button></div>${body}${actions ? `<div class="dialog-actions">${actions}</div>` : ""}`;
   const node = $("#dialog");
@@ -371,15 +394,44 @@ export function dialog(title, body, actions = "") {
 
 export const close = () => {
   dialogTicket += 1;
+  dismissPendingDialog();
   const node = $("#dialog");
   if (node?.open) node.close();
 };
+
+export function confirmAction(title, message, confirmText = "继续下载") {
+  return new Promise((resolve) => {
+    let settled = false;
+    const settle = (value) => {
+      if (settled) return;
+      settled = true;
+      dismissDialogCallback = null;
+      resolve(value);
+    };
+    dialog(
+      esc(title),
+      `<p class="dialog-copy">${esc(message)}</p>`,
+      `<button class="button" data-action="close">取消</button><button class="primary" data-confirm-ok="1">${esc(confirmText)}</button>`,
+    );
+    dismissDialogCallback = () => settle(false);
+    const okButton = $("[data-confirm-ok]", $("#dialog-content") || document);
+    if (okButton) {
+      okButton.addEventListener("click", () => {
+        settle(true);
+        close();
+      }, { once: true });
+    } else {
+      settle(false);
+    }
+  });
+}
 
 export function initDialog() {
   const node = $("#dialog");
   if (!node) return;
   node.addEventListener("close", () => {
     dialogTicket += 1;
+    dismissPendingDialog();
     if (lastFocus?.isConnected) lastFocus.focus();
   });
 }

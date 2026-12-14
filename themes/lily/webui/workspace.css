@@ -154,3 +154,6 @@ main[data-view=studio]{max-width:1120px}
  .connections-layout .platform-copy strong{font-size:15px}
  .connections-layout .platform-copy small{font-size:12px}
 }
+.result-state>span:first-child{min-width:0;overflow-wrap:anywhere}
+.result-actions{display:inline-flex;align-items:center;gap:12px;flex-shrink:0}
+.result-actions .quiet-link{white-space:nowrap}

@@ -14,6 +14,7 @@ import {
   names,
   toast,
   dialog,
+  confirmAction,
   isDialogCurrent,
   close,
   loadCore,
@@ -31,6 +32,7 @@ import {
   mountClassicNodes,
   date,
   ago,
+  fmtBytes,
   contentType,
   layoutName,
 } from "./core.js";
@@ -268,6 +270,68 @@ async function rerender() {
     toast("已按当前配置重新渲染卡片");
   } catch (error) {
     toast(`重新渲染失败：${error?.message || error}`);
+  }
+}
+
+async function downloadParseSources() {
+  if (!S.result || S.sourceBusy) return;
+  const current = S.result;
+  const inputUrl = String(S.url || "").trim();
+  const bodyBase = {
+    cache_key: current.cache_key || "",
+    record_id: current.record_id || "",
+    url: current.url || inputUrl,
+  };
+  S.sourceBusy = true;
+  if (S.view === "workbench") render();
+  try {
+    let res = await api.post("parse/media", { ...bodyBase, force: false });
+    if (res && res.status === "confirm_required") {
+      S.sourceBusy = false;
+      if (S.view === "workbench") render();
+      const confirmed = await confirmAction(
+        "源文件超出限制",
+        res.message || "源文件超出当前限制大小，是否继续下载？",
+        "继续下载",
+      );
+      if (!confirmed) {
+        toast("已取消下载源文件");
+        return;
+      }
+      S.sourceBusy = true;
+      if (S.view === "workbench") render();
+      res = await api.post("parse/media", { ...bodyBase, force: true });
+    }
+    if (!res || res.status !== "ready") {
+      throw new Error((res && res.message) || "源文件准备失败");
+    }
+    const recordId = res.record_id || current.record_id;
+    if (S.result === current && recordId && !S.result.record_id) {
+      S.result.record_id = recordId;
+    }
+    if (res.warning) {
+      toast(res.warning);
+    }
+    await api.download(
+      "cache/media/download",
+      { id: recordId, archive: res.archive ? 1 : undefined },
+      res.filename,
+    );
+    try {
+      await reloadRecords(6);
+    } catch {
+      /* 忽略近期记录刷新失败，不影响源文件下载 */
+    }
+    toast(
+      res.archive
+        ? `已开始下载源文件 ZIP（${res.file_count} 个）`
+        : `已开始下载源文件${res.total_bytes ? `（${fmtBytes(res.total_bytes)}）` : ""}`,
+    );
+  } catch (error) {
+    toast(`源文件下载失败：${error?.message || error}`);
+  } finally {
+    S.sourceBusy = false;
+    if (S.view === "workbench") render();
   }
 }
 
@@ -799,6 +863,9 @@ async function action(button) {
       break;
     case "rerender":
       await rerender();
+      break;
+    case "download-parse-source":
+      await downloadParseSources();
       break;
     case "retry-sample":
       S.homeSampleError = "";

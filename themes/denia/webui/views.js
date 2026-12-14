@@ -95,7 +95,10 @@ function resultDetails() {
   ];
   if (detail.stats_line) info.push(["数据", detail.stats_line]);
   if (detail.duration) info.push(["时长", detail.duration]);
-  return `<div class="result-state"><span>${icon("check")} 解析完成 · ${esc(S.result.title || "已获取内容")}</span><button class="quiet-link" data-action="copy">复制链接 ${icon("copy")}</button></div>
+  const hasMedia = S.result.has_media !== undefined
+    ? Boolean(S.result.has_media)
+    : Boolean((detail.image_count ?? 0) + (detail.video_count ?? 0) + (detail.audio_count ?? 0));
+  return `<div class="result-state"><span>${icon("check")} 解析完成 · ${esc(S.result.title || "已获取内容")}</span><div class="result-actions"><button class="quiet-link" data-action="download-parse-source" ${hasMedia && !S.sourceBusy ? "" : "disabled"} title="${hasMedia ? "下载本次解析的原始媒体文件" : "当前解析结果没有可下载的源文件"}">${S.sourceBusy ? '<span class="spinner"></span> 获取源文件中…' : `${icon("download")}下载源文件`}</button><button class="quiet-link" data-action="copy">复制链接 ${icon("copy")}</button></div></div>
     ${warnings.length ? `<ul class="warn-list">${warnings.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
     <details class="content-details" data-panel="result-details"><summary>内容详情</summary>
       <dl class="result-grid">${info.map(([key, value]) => `<dt>${key}</dt><dd>${esc(value)}</dd>`).join("")}</dl>
@@ -130,7 +133,7 @@ export function workbench() {
       <label class="entry-label" for="share-input">${S.parseMode === "parse" ? "粘贴链接、BV 号或完整分享口令" : "输入需要截图的网页地址"}</label>
       <textarea id="share-input" class="link-input" placeholder="${S.parseMode === "parse" ? "链接、BV 号或完整分享口令，放在这里就好。" : "https://…"}" spellcheck="false">${esc(S.url)}</textarea>
       <div class="compose-actions">
-        <span class="subtle-note">${S.parseMode === "parse" ? "解析后可查看卡片和内容详情，并保存到分享记录。" : "截图服务可在「设置」中配置。"}</span>
+        <span class="subtle-note">${S.parseMode === "parse" ? "解析后可查看卡片、详情并主动下载源文件，同时保存到分享记录。" : "截图服务可在「设置」中配置。"}</span>
         <button class="primary" data-action="parse" ${S.busy ? "disabled" : ""}>${S.busy ? '<span class="spinner"></span> 处理中' : `${S.parseMode === "parse" ? "开始解析" : "生成截图"} ${icon("arrow")}`}</button>
       </div>
       ${resultDetails()}
